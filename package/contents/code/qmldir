@@ -1,0 +1,2 @@
+module org.kde.videokit.monitor
+plugin videokit

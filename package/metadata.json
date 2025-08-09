@@ -1,0 +1,22 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "tom@CarlsonSpeed.com",
+                "Name": "Tom Brown"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Monitor FFmpeg progress, as launched by VideoKit-KDE.",
+        "Icon": "media-playback-start",
+        "Id": "org.kde.videokit.monitor",
+        "License": "GPL",
+        "Name": "VideoKit Monitor",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-MainScript": "ui/main.qml",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "Application"
+}
