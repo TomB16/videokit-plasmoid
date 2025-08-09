@@ -8,22 +8,12 @@ import org.kde.videokit.monitor 1.0 as VideoKit
 PlasmoidItem {
     id: root
 
-    // Define the StatusNotifierItem
-    PlasmaCore.DataSource {
-        id: statusNotifier
-        engine: "statusnotifieritem"
-        connectedSources: ["org.kde.videokit.monitor"]
-        onSourceAdded: {
-            if (source === "org.kde.videokit.monitor") {
-                connectSource(source)
-            }
-        }
-    }
-
-
-    property int totalFrames: 0
-    property int currentFrame: 0
-    property bool wasActive: false
+    property int    totalFrames: 0
+    property int    currentFrame: 0
+    property bool   wasActive: false
+    property string input:""
+    property int    queue: 0
+    property bool   isActive: false
 
     Timer {
         id: updateTimer
@@ -65,24 +55,22 @@ PlasmoidItem {
 
         }
     }
+
+
     // Explicitly allow compact and full representations
-    preferredRepresentation: compactRepresentation
-    switchWidth: 200
-    switchHeight: 100
+    //preferredRepresentation: compactRepresentation
 
-    property string input:""
-    property int    queue: 0
-    property bool isActive: false // Set this based on FFmpeg process state
-
+    //switchWidth: 200
+    //switchHeight: 80
 
     Plasmoid.status: isActive ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus
 
 
     // Icon for the system tray
-    Plasmoid.icon: "media-playback-start"
+    Plasmoid.icon: "filmstrip"
 
     Component.onCompleted: {
-        plasmoid.currentRepresentation = compactRepresentation
+        //plasmoid.currentRepresentation = compactRepresentation
         plasmoid.status = PlasmaCore.Types.PassiveStatus
     }
 
@@ -90,85 +78,97 @@ PlasmoidItem {
         id: ffmpegMon
     }
 
-    compactRepresentation: Rectangle {
-        id: rootRect
-        implicitWidth: 32
-        implicitHeight: 32
-        color: "black"  // solid black background
 
-        PlasmaComponents.Label {
-            text: root.isActive ? "Encoding..." : "Idle"
-        }
-
+    compactRepresentation: Item {
         Rectangle {
-            id: progressBar
-            height: rootRect.height / 4
-            width: rootRect.width * (root.totalFrames > 0 ? root.currentFrame / root.totalFrames : 0)
-            anchors.left: rootRect.left
-            //anchors.verticalCenter: rootRect.verticalCenter
-            y: rootRect.height / 3 - height / 2
-            color: "#4F6D7A"
-            radius: height / 2
-        }
+            id: rootRect
+            implicitWidth: 32
+            implicitHeight: 32
+            color: PlasmaCore.Theme.backgroundColor
 
-        Text {
-            id: tinyNumber
-            text: queue
-            font.pixelSize: 12
-            color: "lightgray"
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: rootRect.height * 0.5
-            verticalAlignment: Text.AlignVCenter
-            horizontalAlignment: Text.AlignHCenter
-            elide: Text.ElideRight
-            width: rootRect.width
-        }
+            Rectangle {
+                id: progressBar
+                height: rootRect.height / 4
+                width: rootRect.width * (root.totalFrames > 0 ? root.currentFrame / root.totalFrames : 0)
+                anchors.left: rootRect.left
+                y: rootRect.height / 3 - height / 2
+                color: PlasmaCore.Theme.highlightColor    // theme accent
+                radius: height / 2
+            }
 
-        MouseArea {
-            anchors.fill: parent
-            onClicked: root.expanded = true
+            Image {
+                visible: !root.isActive
+                source: "file:///usr/share/plasma/plasmoids/org.kde.videokit.monitor/contents/ui/filmstrip.svg"
+                anchors.centerIn: rootRect
+                fillMode: Image.PreserveAspectFit
+                width: 24
+                height: 24
+                opacity: 0.7
+            }
+
+            Text {
+                visible: root.isActive
+                id: tinyNumber
+                text: queue
+                font.pixelSize: 12
+                color: PlasmaCore.Theme.textColor
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: rootRect.height * 0.5
+                verticalAlignment: Text.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+                width: rootRect.width
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: plasmoid.expanded = true
+            }
         }
     }
 
 
-    fullRepresentation: Rectangle {
-        implicitWidth: 300
-        implicitHeight: 100
-        color: "lightgray"
-        border.color: "black"
-        border.width: 0
-        radius: 0
+    fullRepresentation: Item {
 
-        Column {
-            anchors.fill: parent
-            anchors.margins: 5
-            spacing: 5
+        Rectangle {
+            implicitWidth: Math.max(200, statusText.paintedWidth + 10)
+            implicitHeight: 200
+            color: PlasmaCore.Theme.backgroundColor
+            border.color: PlasmaCore.Theme.textColor
+            border.width: 0
+            radius: 0
 
-            ProgressBar {
-                id: progressBar
-                width: parent.width
-                height: 30
-                from: 0
-                to: root.totalFrames
-                value: root.currentFrame
-                visible: root.totalFrames > 0
+            Column {
+                anchors.fill: parent
+                anchors.margins: 5
+                spacing: 5
+
+                PlasmaComponents.ProgressBar {
+                    id: progressBar
+                    width: rootRect.implicitWidth - 10 // match outer box width minus margins
+                    height: 30
+                    from: 0
+                    to: root.totalFrames
+                    value: root.currentFrame
+                    visible: root.totalFrames > 0
+                }
+
+                Text {
+                    id: statusText
+                    width: parent.width
+                    height: 20
+                    text: input
+                    color: PlasmaCore.Theme.textColor
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+
             }
 
-            Text {
-                id: statusText
-                width: parent.width
-                height: 20
-                //text: root.totalFrames > 0 ? `Transcoding: ${root.currentFrame}/${root.totalFrames} frames` : "No transcoding active"
-                //text: root.totalFrames > 0 ? root.input : "No transcoding active"
-                text: input
-                color: "black"
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+            MouseArea {
+                anchors.fill: parent
+                onClicked: plasmoid.expanded = false
             }
-        }
-        MouseArea {
-            anchors.fill: parent
-            onClicked: root.expanded = false
         }
     }
 

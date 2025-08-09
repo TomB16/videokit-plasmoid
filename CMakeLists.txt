@@ -68,6 +68,11 @@ install(FILES
     DESTINATION "${GLOBAL_PLASMADIR}/org.kde.videokit.monitor/contents/ui"
 )
 
+install(FILES
+    package/contents/icons/filmstrip.svg
+    DESTINATION "${GLOBAL_PLASMADIR}/org.kde.videokit.monitor/contents/icons"
+)
+
 # Install QML plugin and qmldir
 install(FILES
     build/libvideokit.so

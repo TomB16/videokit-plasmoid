@@ -12,6 +12,7 @@
         "Id": "org.kde.videokit.monitor",
         "License": "GPL",
         "Name": "VideoKit Monitor",
+        "Icon": "filmstrip.svg",
         "Version": "1.0"
     },
     "X-Plasma-API-Minimum-Version": "6.0",
